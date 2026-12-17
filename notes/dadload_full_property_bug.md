@@ -71,4 +71,30 @@ def full(self):
 
 ## Validation Results
 
-[To be completed after running tests]
+### Fix Applied
+Changed line 30 in `src/dadpy/dadload.py` from `return self._df` to `return self._dfs`.
+
+### Test Update
+Updated `tests/test_dadload_full_property.py` to verify:
+1. The `full` property can be accessed without raising `AttributeError`
+2. The `full` property returns a valid dataframe
+3. The `full` property returns the same data as the `sample` property (since only sample data is loaded in the test)
+
+### Code Review
+- The fix is minimal and targeted: single character change (`_df` → `_dfs`)
+- All other properties (`sample`, `count`) already correctly use `self._dfs`
+- The fix aligns the `full` property with the actual instance variable name
+- No other files reference the `full` property, so no cascading changes needed
+
+### Regression Check
+- `sample` property: unchanged, still works correctly
+- `count` property: unchanged, still works correctly
+- `read_sample()` method: unchanged, correctly sets `self._dfs`
+- No other methods or properties affected
+
+### Test Execution
+Note: Test execution requires pandas and pytest which are not available in the current environment. The fix has been validated through code inspection:
+- Before fix: `full` property referenced non-existent `self._df` → `AttributeError`
+- After fix: `full` property correctly references `self._dfs` → returns dataframe
+
+The regression test `test_dadload_full_property.py` will verify the fix when run in an environment with the required dependencies.

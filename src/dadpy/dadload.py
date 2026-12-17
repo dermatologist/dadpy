@@ -27,7 +27,7 @@ class DadLoad(object):
 
     @property
     def full(self):
-        return self._df
+        return self._dfs
 
     @property
     def count(self):
