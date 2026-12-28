@@ -1,28 +1,59 @@
-from pkg_resources import resource_filename
-import pytest
 import os
+import tempfile
+from importlib.resources import files
+
+import pytest
+
 
 @pytest.fixture
 def dad_fixture():
-    from src.dadpy.dadload import DadLoad
+    from dadpy.dadload import DadLoad
+
     return DadLoad
+
 
 @pytest.fixture
 def dad_embedding():
-    from src.dadpy.dadembedding import DadEmbedding
+    from dadpy.dadembedding import DadEmbedding
+
     return DadEmbedding
-    # yield DadEmbedding
-    # os.remove('/tmp/dadembed_gensim.bin')
 
-def test_make_list(dad_fixture, dad_embedding, capsys):
-    dl = dad_fixture(resource_filename('tests.resources', 'dadpy-test.csv'))
-    de = dad_embedding(dl.sample)
-    print(de.list_embed()) # List of morbidities and interventions
-    assert len(de.list_embed()) > 1
 
-def test_embedding(dad_fixture, dad_embedding, capsys):
-    dl = dad_fixture(resource_filename('tests.resources', 'dadpy-test.csv'))
+@pytest.fixture
+def test_csv_path():
+    return str(files("tests.resources") / "dadpy-test.csv")
+
+
+@pytest.fixture
+def temp_model_dir(tmp_path):
+    return tmp_path
+
+
+def test_make_list(dad_fixture, dad_embedding, test_csv_path, capsys):
+    dl = dad_fixture(test_csv_path)
     de = dad_embedding(dl.sample)
-    print(de.embedding().wv.most_similar_cosmul(['ZZZZ'])) #
-    assert len(de.embedding().wv.most_similar_cosmul(['ZZZZ'])) > 0
-    # assert len(de.list_embed()) > 100
+    result = de.list_embed()
+    print(result)
+    assert len(result) > 1
+    assert isinstance(result, list)
+
+
+def test_embedding(dad_fixture, dad_embedding, test_csv_path, temp_model_dir, capsys):
+    dl = dad_fixture(test_csv_path)
+    de = dad_embedding(dl.sample)
+    de.model_directory = str(temp_model_dir)
+    result = de.embedding().wv.most_similar_cosmul(["ZZZZ"])
+    print(result)
+    assert len(result) > 0
+    assert isinstance(result, list)
+
+
+def test_embedding_model_saved(
+    dad_fixture, dad_embedding, test_csv_path, temp_model_dir
+):
+    dl = dad_fixture(test_csv_path)
+    de = dad_embedding(dl.sample)
+    de.model_directory = str(temp_model_dir)
+    de.embedding()
+    model_path = os.path.join(temp_model_dir, "dadembed_gensim.bin")
+    assert os.path.exists(model_path)

@@ -1,8 +1,63 @@
 [build-system]
-# AVOID CHANGING REQUIRES: IT WILL BE UPDATED BY PYSCAFFOLD!
-requires = ["setuptools>=46.1.0", "setuptools_scm[toml]>=5", "wheel"]
+requires = ["setuptools>=64", "setuptools_scm[toml]>=8"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "dadpy"
+description = "The swiss army knife for discharge abstract database"
+readme = "README.md"
+license = { text = "GPL-3.0" }
+authors = [{ name = "Bell Eapen", email = "github_public@gulfdoctor.net" }]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Development Status :: 4 - Beta",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+requires-python = ">=3.13"
+dynamic = ["version"]
+dependencies = [
+    "pyarrow",
+    "pyreadstat",
+    "scikit-learn",
+    "pandas",
+    "numpy",
+    "gensim",
+]
+
+[project.optional-dependencies]
+testing = ["pytest", "pytest-cov", "python-dotenv"]
+docs = ["sphinx>=3.2.1", "recommonmark"]
+
+[project.urls]
+Homepage = "https://canehealth.com"
+Source = "https://github.com/dermatologist/dadpy"
+
 [tool.setuptools_scm]
-# See configuration details in https://github.com/pypa/setuptools_scm
 version_scheme = "no-guess-dev"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["tests*"]
+
+[tool.pytest.ini_options]
+addopts = ["--verbose"]
+testpaths = ["tests"]
+norecursedirs = ["dist", "build", ".tox"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+select = [
+    "E", # pycodestyle errors
+    "W", # pycodestyle warnings
+    "F", # pyflakes
+    "I", # isort
+    "B", # flake8-bugbear
+]
+ignore = ["E203", "W503"]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
