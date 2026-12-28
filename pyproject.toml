@@ -31,6 +31,9 @@ dependencies = [
 testing = ["pytest", "pytest-cov", "python-dotenv"]
 docs = ["sphinx>=3.2.1", "recommonmark"]
 
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "python-dotenv", "sphinx>=3.2.1", "recommonmark"]
+
 [project.urls]
 Homepage = "https://canehealth.com"
 Source = "https://github.com/dermatologist/dadpy"

@@ -298,6 +298,15 @@ testing = [
     { name = "python-dotenv" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "python-dotenv" },
+    { name = "recommonmark" },
+    { name = "sphinx" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "gensim" },
@@ -313,6 +322,15 @@ requires-dist = [
     { name = "sphinx", marker = "extra == 'docs'", specifier = ">=3.2.1" },
 ]
 provides-extras = ["testing", "docs"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "python-dotenv" },
+    { name = "recommonmark" },
+    { name = "sphinx", specifier = ">=3.2.1" },
+]
 
 [[package]]
 name = "docutils"
