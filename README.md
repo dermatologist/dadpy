@@ -11,7 +11,13 @@ DADpy provides a set of functions for using the DAD dataset for machine learning
 ```
 git clone https://github.com/dermatologist/dadpy.git
 cd dadpy
-pip install -e .
+uv sync --python 3.13
+```
+
+For development:
+
+```
+uv sync --python 3.13 --dev
 ```
 
 ## Usage
@@ -44,12 +50,12 @@ print(de.embedding().wv.most_similar_cosmul(['J90'])) #neighbours of 'pleural ef
 
 ```
 
-* See notebooks folder for visualizations
+- See notebooks folder for visualizations
 
 ## Development
 
-* PR welcome. Please see CONTRIBUTING.md
-* Add jupiter notebooks to the notebook folder. Include the disclaimer below.
+- PR welcome. Please see CONTRIBUTING.md
+- Add jupiter notebooks to the notebook folder. Include the disclaimer below.
 
 ### Disclaimer
 
@@ -57,8 +63,8 @@ Parts of this material are based on the Canadian Institute for Health Informatio
 
 ## Author(s)
 
-* [Bell Eapen](https://nuchange.ca)
+- [Bell Eapen](https://nuchange.ca)
 
 ## See Also
 
-* [Dadage: Reinforcement Learning env based on Discharge Abstract Database](https://github.com/dermatologist/dad-gym-env)
+- [Dadage: Reinforcement Learning env based on Discharge Abstract Database](https://github.com/dermatologist/dad-gym-env)

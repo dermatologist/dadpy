@@ -1,48 +1,84 @@
+from importlib.resources import files
+
 import pytest
-from pkg_resources import resource_filename
 
 
 @pytest.fixture
 def dad_fixture():
-    from src.dadpy.dadload import DadLoad
+    from dadpy.dadload import DadLoad
+
     return DadLoad
 
 
 @pytest.fixture
 def dad_read():
-    from src.dadpy.dadread import DadRead
+    from dadpy.dadread import DadRead
+
     return DadRead
 
 
-def test_read_diagnosis(dad_fixture, dad_read, capsys):
-    dl = dad_fixture(resource_filename('tests.resources', 'dadpy-test.csv'))
+@pytest.fixture
+def test_csv_path():
+    return str(files("tests.resources") / "dadpy-test.csv")
+
+
+def test_read_diagnosis(dad_fixture, dad_read, test_csv_path, capsys):
+    dl = dad_fixture(test_csv_path)
     dr = dad_read(dl.sample)
-    print(dr.has_diagnosis('ZZ'))  # Obesity
-    assert dr.count(dr.has_diagnosis('ZZ')) > 1
+    result = dr.has_diagnosis("ZZ")
+    print(result)
+    assert dr.count(result) > 1
+    assert len(result) > 0
 
 
-def test_read_treatment(dad_fixture, dad_read, capsys):
-    dl = dad_fixture(resource_filename('tests.resources', 'dadpy-test.csv'))
+def test_read_treatment(dad_fixture, dad_read, test_csv_path, capsys):
+    dl = dad_fixture(test_csv_path)
     dr = dad_read(dl.sample)
-    # Partial gastrectomy for repair of gastric diverticulum
-    print(dr.has_treatment('1Z'))
-    assert dr.count(dr.has_treatment('1Z')) > 1
+    result = dr.has_treatment("1Z")
+    print(result)
+    assert dr.count(result) > 1
+    assert len(result) > 0
 
 
-def test_read_comorbidity(dad_fixture, dad_read, capsys):
-    dl = dad_fixture(resource_filename('tests.resources', 'dadpy-test.csv'))
+def test_read_comorbidity(dad_fixture, dad_read, test_csv_path, capsys):
+    dl = dad_fixture(test_csv_path)
     dr = dad_read(dl.sample)
-    print(dr.comorbidity('ZZ'))  # Obesity
+    result = dr.comorbidity("ZZ")
+    print(result)
+    assert isinstance(result, dict)
+    assert len(result) > 0
 
 
-def test_read_interventions(dad_fixture, dad_read, capsys):
-    dl = dad_fixture(resource_filename('tests.resources', 'dadpy-test.csv'))
+def test_read_interventions(dad_fixture, dad_read, test_csv_path, capsys):
+    dl = dad_fixture(test_csv_path)
     dr = dad_read(dl.sample)
-    # Partial gastrectomy for repair of gastric diverticulum
-    print(dr.interventions('1Z'))
+    result = dr.interventions("1Z")
+    print(result)
+    assert isinstance(result, dict)
+    assert len(result) > 0
 
 
-def test_read_vector(dad_fixture, dad_read, capsys):
-    dl = dad_fixture(resource_filename('tests.resources', 'dadpy-test.csv'))
+def test_read_vector(dad_fixture, dad_read, test_csv_path, capsys):
+    dl = dad_fixture(test_csv_path)
     dr = dad_read(dl.sample)
-    print(dr.vector(dr.has_diagnosis('ZZ'), include_treatments=True))  # Obesity
+    result = dr.vector(dr.has_diagnosis("ZZ"), include_treatments=True)
+    print(result)
+    assert result is not None
+    assert len(result) > 0
+    assert isinstance(result.columns, object)
+
+
+def test_read_vector_without_treatments(dad_fixture, dad_read, test_csv_path):
+    dl = dad_fixture(test_csv_path)
+    dr = dad_read(dl.sample)
+    result = dr.vector(dr.has_diagnosis("ZZ"), include_treatments=False)
+    assert result is not None
+    assert len(result) > 0
+
+
+def test_read_unknown_diagnosis(dad_fixture, dad_read, test_csv_path):
+    dl = dad_fixture(test_csv_path)
+    dr = dad_read(dl.sample)
+    result = dr.has_diagnosis("ZZZZZZZZ")
+    assert result is not None
+    assert len(result) == 0
